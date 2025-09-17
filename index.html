@@ -1,0 +1,2966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G-Data Labs – Investor Pitch | AI Literacy & Ethical Data Marketplace</title>
+    <link rel="icon" type="image/png" href="assets/logos/light_logo_favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            /* G-Data Official Brand Colors - Light Mode */
+            --primary: #8b7355;
+            --secondary: #4a3c28;
+            --accent: #F5B11A;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-gradient-start: #f4f1e8;
+            --bg-gradient-end: #e8e0d0;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-muted: rgba(74,60,40,0.8);
+            --text-header: #4a3c28;
+            --border-color: rgba(0,0,0,0.1);
+            --shadow-color: rgba(0,0,0,0.1);
+            
+            /* G-Data Service Colors - Light Mode */
+            --gdata-red: #E62431;
+            --gdata-blue: #046C98;
+            --gdata-yellow: #F5B11A;
+            --gdata-green: #A1BF8C;
+            --gdata-purple: #907CB4;
+            --gdata-purple: #907CB4;
+            --gdata-dark-gray: #333333;
+            --gdata-light-gray: #E4E4E3;
+            
+            /* Workshop specific colors for light mode */
+            --color-workshops: #ff4b4b;
+            --color-integration: #4b96ff;
+            --color-research: #ffd700;
+        }
+
+        [data-theme="dark"] {
+            /* G-Data Official Brand Colors - Dark Mode */
+            --primary: #F5B11A;
+            --secondary: #f0f0f0;
+            --accent: #DDAF41;
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --bg-gradient-start: #2d2d2d;
+            --bg-gradient-end: #1a1a1a;
+            --text-primary: #f0f0f0;
+            --text-secondary: #cccccc;
+            --text-muted: rgba(240,240,240,0.8);
+            --text-header: #f0f0f0;
+            --border-color: rgba(255,255,255,0.1);
+            --shadow-color: rgba(0,0,0,0.3);
+            
+            /* Service colors for dark mode using official G-Data colors */
+            --color-workshops: #E62431;
+            --color-integration: #046C98;
+            --color-research: #F5B11A;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', ui-sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+            scroll-snap-type: y mandatory;
+            height: 100vh;
+            overflow-y: scroll;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid var(--primary);
+            border-radius: 50px;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: var(--text-primary);
+            backdrop-filter: blur(10px);
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        [data-theme="dark"] .theme-toggle {
+            background: rgba(26, 26, 26, 0.9);
+            color: var(--text-primary);
+        }
+
+        /* Navigation */
+        .nav-dots {
+            position: fixed;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+        }
+
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--border-color);
+            margin: 16px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .nav-dot::after {
+            content: attr(data-label);
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--secondary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-dot:hover::after {
+            opacity: 1;
+        }
+
+        .nav-dot.active {
+            background: var(--primary);
+            transform: scale(1.3);
+        }
+
+        .nav-dot:hover {
+            border-color: var(--primary);
+        }
+
+        /* Slides */
+        .slide {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 0;
+            position: relative;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+        }
+
+        .slide:nth-child(even) {
+            background: linear-gradient(to bottom, var(--bg-gradient-start), var(--bg-gradient-end));
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(139, 115, 85, 0.03), transparent),
+                        radial-gradient(circle at 80% 80%, rgba(245, 177, 26, 0.03), transparent);
+            pointer-events: none;
+        }
+
+        [data-theme="dark"] .slide::before {
+            background: radial-gradient(circle at 20% 50%, rgba(245, 177, 26, 0.05), transparent),
+                        radial-gradient(circle at 80% 80%, rgba(221, 175, 65, 0.05), transparent);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 32px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            color: var(--secondary);
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--secondary);
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-bottom: 1rem;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 80px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        h3 {
+            font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        h4 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 2rem;
+        }
+
+        .lead {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* Hero Slide Special Styling */
+        .hero-content {
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .logo-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            height: 100px;
+            transition: all 0.3s ease;
+        }
+
+        .tagline {
+            font-size: 1.25rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+
+        /* Hero Venn Diagram */
+        .hero-venn-container {
+            display: flex;
+            justify-content: center;
+            margin: 2rem 0;
+            padding: 1rem;
+        }
+
+        .venn-diagram {
+            width: 100%;
+            max-width: 700px;
+            height: auto;
+            filter: drop-shadow(0 15px 40px rgba(0, 0, 0, 0.2));
+        }
+
+        .venn-circle {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .venn-circle:hover {
+            opacity: 0.9;
+            transform: scale(1.01);
+        }
+
+        .venn-center {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .venn-center:hover {
+            transform: scale(1.03);
+        }
+
+        /* Responsive Venn Diagram */
+        @media (max-width: 991px) {
+            .venn-diagram {
+                max-width: 600px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .venn-diagram {
+                max-width: 500px;
+            }
+            
+            .venn-diagram text {
+                font-size: 18px !important;
+            }
+            
+            .venn-diagram text[font-size="24"] {
+                font-size: 20px !important;
+            }
+            
+            .hero-venn-container {
+                margin: 1.5rem 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .venn-diagram {
+                max-width: 400px;
+            }
+            
+            .venn-diagram text {
+                font-size: 14px !important;
+            }
+            
+            .venn-diagram text[font-size="24"] {
+                font-size: 16px !important;
+            }
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(139, 115, 85, 0.3);
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Cards and Grids */
+        .pillars-grid, .value-props, .asks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .feature-card, .pillar-card, .value-prop, .ask-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        [data-theme="dark"] .feature-card,
+        [data-theme="dark"] .pillar-card,
+        [data-theme="dark"] .value-prop,
+        [data-theme="dark"] .ask-card {
+            background: var(--bg-secondary);
+            border-color: var(--border-color);
+        }
+
+        .feature-card:hover, .pillar-card:hover, .value-prop:hover, .ask-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px var(--shadow-color);
+            border-color: var(--primary);
+        }
+
+        .pillar-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(139, 115, 85, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        [data-theme="dark"] .pillar-icon {
+            background: rgba(245, 177, 26, 0.1);
+        }
+
+        /* Sectors and Lists */
+        .sectors-list, .uniqueness-list {
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+
+        .sector-item {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] .sector-item {
+            background: var(--bg-secondary);
+            border-color: var(--border-color);
+        }
+
+        .sector-item:hover {
+            border-color: var(--primary);
+            transform: translateX(10px);
+        }
+
+        .sector-name {
+            font-weight: 600;
+            color: var(--primary);
+            margin-right: 1rem;
+            min-width: 120px;
+        }
+
+        .uniqueness-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .uniqueness-list li {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] .uniqueness-list li {
+            background: var(--bg-secondary);
+            border-color: var(--border-color);
+        }
+
+        .uniqueness-list li:hover {
+            border-color: var(--primary);
+            transform: translateX(10px);
+        }
+
+        .uniqueness-list li::before {
+            content: "✓";
+            color: var(--primary);
+            font-weight: bold;
+            margin-right: 1rem;
+            font-size: 1.5rem;
+        }
+
+        /* Metrics */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .metric-card {
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(139, 115, 85, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(139, 115, 85, 0.2);
+        }
+
+        [data-theme="dark"] .metric-card {
+            background: rgba(245, 177, 26, 0.05);
+            border-color: rgba(245, 177, 26, 0.2);
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Map Container */
+        .map-container {
+            height: 500px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            margin: 2rem 0;
+        }
+
+        /* Custom Map Markers */
+        .custom-marker {
+            background: transparent !important;
+            border: none !important;
+        }
+
+        .marker-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+
+        .marker-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            padding: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            border: 3px solid var(--primary);
+        }
+
+        .atlanta-marker .marker-logo {
+            width: 50px;
+            height: 50px;
+            border-color: var(--accent);
+            border-width: 4px;
+        }
+
+        .marker-label {
+            background: var(--secondary);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-top: 4px;
+            white-space: nowrap;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .marker-pin {
+            font-size: 30px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .savannah-pin {
+            color: var(--gdata-blue);
+        }
+
+        /* Partner Markers */
+        .partner-marker-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            background: white;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .partner-marker-container.dark-bg {
+            background: var(--secondary);
+            border-color: var(--secondary);
+        }
+
+        .partner-marker-logo {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+        }
+
+        /* Custom Popup Styling */
+        .custom-popup {
+            font-family: 'Inter', sans-serif;
+            min-width: 200px;
+        }
+
+        .custom-popup h4 {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .custom-popup h5 {
+            color: var(--primary);
+            margin-bottom: 4px;
+            font-size: 1rem;
+        }
+
+        .custom-popup ul {
+            list-style: none;
+            padding: 0;
+            margin: 8px 0;
+        }
+
+        .custom-popup li {
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+        }
+
+        .custom-popup p {
+            margin: 4px 0;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Leaflet popup overrides */
+        .leaflet-popup-content-wrapper {
+            border-radius: 8px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .leaflet-popup-tip {
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Team */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .team-member {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .team-member h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .team-member .title {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Business Model */
+        .streams-container {
+            max-width: 900px;
+            margin: 2rem auto;
+        }
+
+        .stream-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] .stream-card {
+            background: var(--bg-secondary);
+            border-color: var(--border-color);
+        }
+
+        .stream-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px rgba(245, 177, 26, 0.1);
+        }
+
+        .stream-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stream-pricing {
+            color: var(--accent);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .buyer-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .buyer-tag {
+            background: rgba(139, 115, 85, 0.1);
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        [data-theme="dark"] .buyer-tag {
+            background: rgba(245, 177, 26, 0.1);
+        }
+
+        /* Roadmap */
+        .roadmap-list {
+            max-width: 800px;
+            margin: 2rem auto;
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .roadmap-list::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-color);
+        }
+
+        .roadmap-item {
+            position: relative;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] .roadmap-item {
+            background: var(--bg-secondary);
+            border-color: var(--border-color);
+        }
+
+        .roadmap-item::before {
+            content: '';
+            position: absolute;
+            left: -35px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 3px solid white;
+        }
+
+        [data-theme="dark"] .roadmap-item::before {
+            border-color: var(--bg-primary);
+        }
+
+        .roadmap-item:hover {
+            transform: translateX(10px);
+            border-color: var(--primary);
+        }
+
+        /* Bloom's Pyramid for Why we win */
+        .blooms-pyramid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin: 2rem 0;
+        }
+        
+        .pyramid-level {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .pyramid-item {
+            padding: 20px 30px;
+            border-radius: 12px;
+            color: white;
+            text-align: center;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .pyramid-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+        
+        .level-6 .pyramid-item {
+            width: 80%;
+            max-width: 600px;
+        }
+        
+        .level-5 .pyramid-item {
+            width: 85%;
+            max-width: 650px;
+        }
+        
+        .level-4 .pyramid-item {
+            width: 90%;
+            max-width: 700px;
+        }
+        
+        .level-3 .pyramid-item {
+            width: 95%;
+            max-width: 750px;
+        }
+        
+        @media (max-width: 768px) {
+            .pyramid-item {
+                padding: 15px 20px;
+                font-size: 14px;
+            }
+            
+            .level-6 .pyramid-item,
+            .level-5 .pyramid-item,
+            .level-4 .pyramid-item,
+            .level-3 .pyramid-item {
+                width: 95%;
+            }
+        }
+
+        /* Why We Win Pyramid */
+        .why-win-pyramid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin: 3rem 0;
+            padding: 2rem 0;
+        }
+        
+        .pyramid-tier {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+        
+        .pyramid-block {
+            border-radius: 8px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pyramid-block::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .pyramid-block:hover::before {
+            opacity: 1;
+        }
+        
+        .pyramid-block:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        }
+        
+        .block-content {
+            padding: 25px 35px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .block-content h3 {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin: 0 0 12px 0;
+            letter-spacing: -0.02em;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            color: white;
+        }
+        
+        .block-content p {
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            line-height: 1.5;
+            margin: 0;
+            letter-spacing: -0.01em;
+            color: white !important;
+            opacity: 1;
+        }
+        
+        /* Tier widths to create pyramid shape */
+        .tier-4 .pyramid-block {
+            width: 100%;
+            max-width: 450px;
+        }
+        
+        .tier-3 .pyramid-block {
+            width: 100%;
+            max-width: 550px;
+        }
+        
+        .tier-2 .pyramid-block {
+            width: 100%;
+            max-width: 650px;
+        }
+        
+        .tier-1 .pyramid-block {
+            width: 100%;
+            max-width: 750px;
+        }
+        
+        @media (max-width: 768px) {
+            .why-win-pyramid {
+                gap: 8px;
+                margin: 2rem 0;
+                padding: 1rem 0;
+            }
+            
+            .block-content {
+                padding: 20px 25px;
+            }
+            
+            .block-content h3 {
+                font-size: 1.2rem;
+                margin-bottom: 8px;
+            }
+            
+            .block-content p {
+                font-size: 0.9rem;
+                line-height: 1.4;
+            }
+            
+            .tier-4 .pyramid-block,
+            .tier-3 .pyramid-block,
+            .tier-2 .pyramid-block,
+            .tier-1 .pyramid-block {
+                max-width: 95%;
+            }
+        }
+
+        /* Contact */
+        .contact-info {
+            text-align: center;
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+
+        .contact-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .contact-link {
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .contact-link:hover {
+            color: var(--accent);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .social-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            background: rgba(139, 115, 85, 0.1);
+            border-radius: 50%;
+            color: var(--primary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] .social-link {
+            background: rgba(245, 177, 26, 0.1);
+        }
+
+        .social-link:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-5px);
+        }
+
+        /* Interactive Elements */
+        .interactive-badge {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0.25rem;
+        }
+
+        .interactive-badge:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(245, 177, 26, 0.3);
+        }
+
+        /* Partner Logos */
+        .partners-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+            align-items: center;
+            margin: 2rem 0;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .partner-logo {
+            text-align: center;
+            padding: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        [data-theme="dark"] .partner-logo {
+            background: var(--bg-secondary);
+        }
+
+        .partner-logo:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px var(--shadow-color);
+            border-color: var(--primary);
+        }
+
+        .partner-logo img {
+            max-height: 50px;
+            max-width: 90%;
+            object-fit: contain;
+            margin-bottom: 0.5rem;
+        }
+
+        .partner-logo p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-align: center;
+            line-height: 1.2;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .partners-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+            
+            .partner-logo {
+                height: 100px;
+                padding: 0.75rem;
+            }
+            
+            .partner-logo img {
+                max-height: 40px;
+            }
+            
+            .partner-logo p {
+                font-size: 0.75rem;
+            }
+        }
+
+        /* QR Code Section */
+        .qr-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3rem;
+            margin: 3rem 0;
+            flex-wrap: wrap;
+        }
+
+        .qr-code {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            text-align: center;
+        }
+
+        [data-theme="dark"] .qr-code {
+            background: var(--bg-secondary);
+        }
+
+        .qr-code object,
+        .qr-code embed {
+            border-radius: 8px;
+            border: 2px solid var(--border-color);
+        }
+
+        .qr-fallback {
+            width: 150px;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-placeholder {
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .qr-placeholder i {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .qr-placeholder p {
+            font-size: 0.8rem;
+            margin: 0;
+        }
+
+        .qr-code p {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Service Colors using G-Data official palette */
+        .service-workshops {
+            background: var(--gdata-red);
+            color: white;
+        }
+
+        .service-integration {
+            background: var(--gdata-blue);
+            color: white;
+        }
+
+        .service-research {
+            background: var(--gdata-yellow);
+            color: var(--gdata-dark-gray);
+        }
+
+        /* Glass Morphism Effects */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        }
+
+        [data-theme="dark"] .glass-card {
+            background: rgba(45, 45, 45, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Statistics Animation */
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: inline-block;
+        }
+
+        .stat-number::after {
+            content: '+';
+            color: var(--accent);
+            margin-left: 5px;
+        }
+
+        /* Mini metric highlight */
+        .mini-metric {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(139, 115, 85, 0.1);
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+
+        [data-theme="dark"] .mini-metric {
+            background: rgba(245, 177, 26, 0.1);
+        }
+
+        .mini-metric i {
+            margin-right: 0.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-dots {
+                right: 10px;
+            }
+            
+            .nav-dot::after {
+                display: none;
+            }
+            
+            .container {
+                padding: 0 20px;
+            }
+            
+            .contact-links {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .fade-in-delay-1 {
+            transition-delay: 0.2s;
+        }
+
+        .fade-in-delay-2 {
+            transition-delay: 0.4s;
+        }
+
+        .fade-in-delay-3 {
+            transition-delay: 0.6s;
+        }
+
+        /* Ensure text visibility */
+        .slide p, .slide li, .slide span {
+            color: var(--text-primary);
+        }
+
+        .slide .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        /* Exchange Video Container */
+        .exchange-video-container {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 aspect ratio */
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px var(--shadow-color);
+            background: #000;
+        }
+
+        .exchange-video-container video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* Changed from cover to contain to show full screen */
+            background: #000;
+        }
+
+        /* Exchange Features */
+        .exchange-features {
+            padding: 0 1rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.25rem;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 20px var(--shadow-color);
+        }
+
+        .feature-item i {
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            margin-top: 0.25rem;
+        }
+
+        .feature-item h5 {
+            margin-bottom: 0.25rem;
+            color: var(--secondary);
+            font-size: 1.1rem;
+        }
+
+        .feature-item p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        /* Team Section */
+        .team-image {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .team-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px var(--shadow-color);
+        }
+
+        /* Loading Animation */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-primary);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-logo {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes pulse-venn {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Industry Carousel */
+        .industry-carousel {
+            position: relative;
+            overflow: visible;
+            border-radius: 20px;
+            background: var(--bg-secondary);
+            padding: 3rem;
+            margin-top: 2rem;
+        }
+
+        .carousel-container {
+            position: relative;
+        }
+
+        .carousel-track {
+            position: relative;
+            min-height: 500px;
+            display: flex;
+            align-items: center;
+        }
+
+        .industry-slide {
+            position: absolute;
+            width: 100%;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .industry-slide.active {
+            opacity: 1;
+            position: relative;
+        }
+
+        .video-container {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px var(--shadow-color);
+            height: 400px;
+            background: #000;
+        }
+
+        .video-container video,
+        .video-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .industry-content {
+            padding: 2rem;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .industry-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gdata-red);
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .industry-highlights {
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0;
+            font-size: 0.95rem;
+        }
+
+        .industry-highlights li {
+            padding-left: 1.25rem;
+            position: relative;
+            margin-bottom: 0.4rem;
+            line-height: 1.4;
+        }
+
+        .industry-highlights li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .industry-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .industry-stats .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .industry-stats .stat-value {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .industry-stats .stat-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .carousel-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: calc(100% + 4rem);
+            left: -2rem;
+            display: flex;
+            justify-content: space-between;
+            padding: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .carousel-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--primary);
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            pointer-events: all;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        [data-theme="dark"] .carousel-btn {
+            background: rgba(45, 45, 45, 0.95);
+            color: var(--primary);
+        }
+
+        .carousel-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .carousel-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+            position: relative;
+            z-index: 5;
+        }
+
+        .indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active {
+            background: var(--primary);
+            transform: scale(1.3);
+        }
+
+        @media (max-width: 991px) {
+            .industry-slide .row {
+                flex-direction: column;
+            }
+            
+            .video-container {
+                height: 250px;
+                margin-bottom: 2rem;
+            }
+            
+            .carousel-track {
+                min-height: auto;
+            }
+
+            .industry-content {
+                padding: 1.5rem;
+            }
+
+            .industry-carousel {
+                padding: 2rem;
+            }
+
+            .carousel-nav {
+                width: calc(100% + 2rem);
+                left: -1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .video-container {
+                height: 200px;
+            }
+
+            .industry-carousel {
+                padding: 1.5rem;
+                margin-left: -15px;
+                margin-right: -15px;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <img src="assets/logos/light_logo.png" alt="G-Data Labs" class="loading-logo" height="80" id="loadingLogo">
+    </div>
+
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i> Dark Mode
+    </button>
+
+    <!-- Navigation Dots -->
+    <div class="nav-dots">
+        <div class="nav-dot active" data-slide="0" data-label="Welcome"></div>
+        <div class="nav-dot" data-slide="1" data-label="Problem"></div>
+        <div class="nav-dot" data-slide="2" data-label="Solution"></div>
+        <div class="nav-dot" data-slide="3" data-label="Education Impact"></div>
+        <div class="nav-dot" data-slide="4" data-label="Industries"></div>
+        <div class="nav-dot" data-slide="5" data-label="Data Exchange"></div>
+        <div class="nav-dot" data-slide="6" data-label="Why Us"></div>
+        <div class="nav-dot" data-slide="7" data-label="Traction"></div>
+        <div class="nav-dot" data-slide="8" data-label="Business Model"></div>
+        <div class="nav-dot" data-slide="9" data-label="Roadmap"></div>
+        <div class="nav-dot" data-slide="10" data-label="Team"></div>
+        <div class="nav-dot" data-slide="11" data-label="Contact"></div>
+    </div>
+
+    <!-- Hero Slide -->
+    <section class="slide" id="hero">
+        <div class="container">
+            <div class="hero-content">
+                <!-- Logo moved to center of Venn diagram -->
+                
+                <div class="fade-in fade-in-delay-1">
+                    <div class="tagline">Empowering People Through AI</div>
+                    <h1>G-Data Labs</h1>
+                    <p class="subtitle">AI literacy, ethical AI, and a consent-driven data marketplace—built in Atlanta.</p>
+                </div>
+                
+                <div class="hero-venn-container fade-in fade-in-delay-2">
+                    <svg class="venn-diagram" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg">
+                        <!-- AI Literacy Education Circle (Red) -->
+                        <circle cx="300" cy="180" r="160" 
+                                fill="rgba(230, 36, 49, 0.7)" 
+                                stroke="rgba(230, 36, 49, 0.9)" 
+                                stroke-width="3"
+                                class="venn-circle literacy-circle">
+                        </circle>
+                        
+                        <!-- Ethical AI Integration Circle (Blue) -->
+                        <circle cx="200" cy="340" r="160" 
+                                fill="rgba(4, 108, 152, 0.7)" 
+                                stroke="rgba(4, 108, 152, 0.9)" 
+                                stroke-width="3"
+                                class="venn-circle ethics-circle">
+                        </circle>
+                        
+                        <!-- Data Marketplace Circle (Yellow) -->
+                        <circle cx="400" cy="340" r="160" 
+                                fill="rgba(245, 177, 26, 0.7)" 
+                                stroke="rgba(245, 177, 26, 0.9)" 
+                                stroke-width="3"
+                                class="venn-circle data-circle">
+                        </circle>
+                        
+                        <!-- Center Circle -->
+                        <circle cx="300" cy="290" r="70" 
+                                fill="var(--secondary)" 
+                                stroke="var(--secondary)" 
+                                stroke-width="3"
+                                class="venn-center">
+                        </circle>
+                        
+                        <!-- Text Labels -->
+                        <text x="300" y="120" text-anchor="middle" fill="white" font-weight="700" font-size="22" font-family="Inter, sans-serif">
+                            AI Literacy
+                        </text>
+                        <text x="300" y="145" text-anchor="middle" fill="white" font-weight="700" font-size="22" font-family="Inter, sans-serif">
+                            Education
+                        </text>
+                        
+                        <text x="150" y="420" text-anchor="middle" fill="white" font-weight="700" font-size="22" font-family="Inter, sans-serif">
+                            Ethical AI
+                        </text>
+                        <text x="150" y="445" text-anchor="middle" fill="white" font-weight="700" font-size="22" font-family="Inter, sans-serif">
+                            Integration
+                        </text>
+                        
+                        <text x="450" y="420" text-anchor="middle" fill="white" font-weight="700" font-size="22" font-family="Inter, sans-serif">
+                            Data
+                        </text>
+                        <text x="450" y="445" text-anchor="middle" fill="white" font-weight="700" font-size="22" font-family="Inter, sans-serif">
+                            Marketplace
+                        </text>
+                        
+                        <!-- Logo in center of Venn diagram -->
+                        <foreignObject x="200" y="190" width="200" height="200">
+                            <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: var(--bg-primary); border-radius: 50%; padding: 12px; box-sizing: border-box; border: 3px solid var(--border-color);">
+                                <img src="assets/logos/light_logo.png" alt="G-Data Labs" style="width: 150px; height: 150px; object-fit: contain;" id="mainLogo">
+                            </div>
+                        </foreignObject>
+                    </svg>
+                </div>
+
+                <div class="cta-buttons fade-in fade-in-delay-3">
+                    <a href="#ask_contact" class="btn btn-primary">Let's Build the Future Together</a>
+                    <a href="/docs/gdatalabs_onepager.pdf" class="btn btn-secondary">Download One-Pager</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Avatar Pitch Video Section -->
+    <section class="slide ai-avatar-section" style="background: var(--bg-primary); padding: 60px 0;">
+        <div class="container">
+            <div class="content text-center">
+                <h2 class="fade-in" style="color: var(--text-primary); margin-bottom: 20px; font-weight: 700;">Intro from GeGi, our AI Avatar</h2>
+                <p class="lead fade-in fade-in-delay-1" style="color: var(--text-secondary); max-width: 700px; margin: 0 auto 40px; font-size: 1.1rem; line-height: 1.6;">
+                    Discover how our values-aligned AI avatar is revolutionizing personalized learning experiences while maintaining ethical standards and user consent.
+                </p>
+                <div class="avatar-video-container fade-in fade-in-delay-2" style="max-width: 900px; margin: 0 auto;">
+                    <video controls style="width: 100%; border-radius: 16px; box-shadow: 0 10px 30px var(--shadow-color);">
+                        <source src="assets/videos/ai_avatar_pitch.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Slide -->
+    <section class="slide" id="problem">
+        <div class="container">
+            <div class="content">
+                <h2 class="fade-in">Bridging the Global AI Adoption Gap</h2>
+                <p class="lead fade-in fade-in-delay-1">
+                    We're developing global, scalable solutions to AI's biggest challenges: democratizing access, ensuring ethical deployment, and creating inclusive economic opportunities worldwide.
+                </p>
+                
+                <div class="earth-model-container fade-in fade-in-delay-2" style="text-align: center; margin: 30px 0;">
+                    <iframe src="assets/earth.html" style="width: 100%; height: 600px; border: none; border-radius: 12px; box-shadow: 0 6px 20px var(--shadow-color);" allowfullscreen></iframe>
+                </div>
+                
+                <div class="value-props fade-in fade-in-delay-3">
+                    <div class="value-prop">
+                        <i class="fas fa-graduation-cap fa-2x mb-3" style="color: var(--gdata-red)"></i>
+                        <h4>Global Skills Development</h4>
+                        <p>Scaling practical AI literacy programs worldwide to empower communities with essential skills for the AI economy</p>
+                    </div>
+                    <div class="value-prop">
+                        <i class="fas fa-building fa-2x mb-3" style="color: var(--gdata-blue)"></i>
+                        <h4>Ethical AI Foundation</h4>
+                        <p>Building trust through transparent, consented data practices that ensure AI serves humanity's best interests globally</p>
+                    </div>
+                    <div class="value-prop">
+                        <i class="fas fa-users fa-2x mb-3" style="color: var(--gdata-yellow)"></i>
+                        <h4>Inclusive Value Creation</h4>
+                        <p>Creating economic opportunities that ensure all communities benefit from and participate in shaping the global AI future</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solution Slide -->
+    <section class="slide" id="solution">
+        <div class="container">
+            <div class="content">
+                <h2 class="fade-in">One platform. Education, ethics, and shared value.</h2>
+            
+            <div class="lesson-video-carousel fade-in fade-in-delay-1" style="margin: 30px 0; position: relative; max-width: 800px; margin-left: auto; margin-right: auto;">
+                <div class="carousel-container" style="position: relative; overflow: hidden; border-radius: 12px; box-shadow: 0 6px 20px var(--shadow-color);">
+                    <div class="carousel-slides" style="display: flex; transition: transform 0.5s ease;">
+                        <div class="carousel-slide" style="min-width: 100%; position: relative;">
+                            <video controls style="width: 100%; height: 450px; object-fit: cover;">
+                                <source src="assets/videos/ailp3_lesson.mov" type="video/quicktime">
+                                <source src="assets/videos/ailp3_lesson.mov" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                        <div class="carousel-slide" style="min-width: 100%; position: relative;">
+                            <video controls style="width: 100%; height: 450px; object-fit: cover;">
+                                <source src="assets/videos/gabta_lesson.MOV" type="video/quicktime">
+                                <source src="assets/videos/gabta_lesson.MOV" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                    </div>
+                    
+                    <!-- Carousel Navigation -->
+                    <button class="carousel-btn carousel-prev" id="lessonPrevBtn" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.7); color: white; border: none; border-radius: 50%; width: 50px; height: 50px; cursor: pointer; font-size: 18px; z-index: 10;">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="carousel-btn carousel-next" id="lessonNextBtn" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.7); color: white; border: none; border-radius: 50%; width: 50px; height: 50px; cursor: pointer; font-size: 18px; z-index: 10;">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    
+                    <!-- Carousel Indicators -->
+                    <div class="carousel-indicators" style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 10;">
+                        <button class="lesson-indicator active" data-slide="0" style="width: 12px; height: 12px; border-radius: 50%; border: none; background: white; cursor: pointer; opacity: 1; transition: opacity 0.3s;"></button>
+                        <button class="lesson-indicator" data-slide="1" style="width: 12px; height: 12px; border-radius: 50%; border: none; background: white; cursor: pointer; opacity: 0.7; transition: opacity 0.3s;"></button>
+                    </div>
+                </div>
+            </div>
+                
+                <div class="row fade-in fade-in-delay-1">
+                    <div class="col-lg-4 mb-4">
+                        <div class="pillar-card h-100">
+                            <div class="pillar-icon">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <h3>AI Literacy Workshops</h3>
+                            <p>K-12 through adult upskilling with hands-on projects and safety by design.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-4 mb-4">
+                        <div class="pillar-card h-100">
+                            <div class="pillar-icon">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <h3>GeGi (Human-Values-Aligned AI)</h3>
+                            <p>Safer, more personalized learning experiences built on consented data.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-4 mb-4">
+                        <div class="pillar-card h-100">
+                            <div class="pillar-icon">
+                                <i class="fas fa-exchange-alt"></i>
+                            </div>
+                            <h3>AI Training Data Exchange</h3>
+                            <p>Ethical data marketplace where individuals & orgs license data for model training with transparent economics.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center fade-in fade-in-delay-2">
+                    <div class="mini-metric">
+                        <i class="fas fa-users"></i>
+                        133+ participants served in early workshops (Atlanta & Savannah).
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Education Map Slide -->
+    <section class="slide" id="education_map">
+        <div class="container">
+            <div class="content">
+                <h2 class="fade-in">Education impact & expansion plan</h2>
+                <p class="lead fade-in fade-in-delay-1">Delivered workshops in Atlanta & Savannah; expanding across the Southeast via a Mobile AI Lab.</p>
+                
+                <div class="metrics-grid fade-in fade-in-delay-2">
+                    <div class="metric-card">
+                        <div class="metric-value">40</div>
+                        <div class="metric-label">Atlanta (HGP)</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">40</div>
+                        <div class="metric-label">Atlanta (Operation HOPE/AI-LP3)</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">28</div>
+                        <div class="metric-label">Atlanta (GABTA + staff)</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">25</div>
+                        <div class="metric-label">Savannah</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">133+</div>
+                        <div class="metric-label">Total Reached</div>
+                    </div>
+                </div>
+                
+                <div id="map" class="map-container fade-in fade-in-delay-3"></div>
+                
+                <div class="expansion-notes text-center fade-in fade-in-delay-3">
+                    <h4>Expansion Target: US Southeast</h4>
+                    <ul class="list-unstyled">
+                        <li>Mobile AI Lab to reach schools, libraries, training centers</li>
+                        <li>Place-based programs with local mentors and partners</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Industries Slide -->
+    <section class="slide" id="industries">
+        <div class="container">
+            <div class="content">
+                <h2 class="fade-in">Where we operate today</h2>
+                
+                <div class="industry-carousel fade-in fade-in-delay-1">
+                    <div class="carousel-container">
+                        <div class="carousel-track" id="industryCarousel">
+                            <div class="industry-slide active">
+                                <div class="row align-items-center">
+                                    <div class="col-lg-6">
+                                        <div class="video-container">
+                                            <video autoplay muted loop playsinline>
+                                                <source src="assets/videos/ai_training_vid_combined.mp4" type="video/mp4">
+                                                <img src="assets/images/ailp3_image.png" alt="AI Training">
+                                            </video>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <div class="industry-content">
+                                            <div class="industry-icon">
+                                                <i class="fas fa-graduation-cap"></i>
+                                            </div>
+                                            <h3>Education</h3>
+                                            <p class="lead">AI literacy for students, educators, and workforce programs.</p>
+                                            <ul class="industry-highlights">
+                                                <li>K-12 curriculum development</li>
+                                                <li>Teacher training programs</li>
+                                                <li>Hands-on workshops</li>
+                                                <li>133+ participants served</li>
+                                            </ul>
+                                            <div class="industry-stats">
+                                                <div class="stat-item">
+                                                    <span class="stat-value">40+</span>
+                                                    <span class="stat-label">Schools Engaged</span>
+                                                </div>
+                                                <div class="stat-item">
+                                                    <span class="stat-value">95%</span>
+                                                    <span class="stat-label">Satisfaction Rate</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="industry-slide">
+                                <div class="row align-items-center">
+                                    <div class="col-lg-6">
+                                        <div class="video-container">
+                                            <video autoplay muted loop playsinline>
+                                                <source src="assets/videos/world_connected.mp4" type="video/mp4">
+                                                <img src="assets/images/gabta.jpg" alt="Energy Sector">
+                                            </video>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <div class="industry-content">
+                                            <div class="industry-icon" style="background: var(--gdata-orange); color: white;">
+                                                <i class="fas fa-bolt"></i>
+                                            </div>
+                                            <h3>Energy</h3>
+                                            <p class="lead">With CEWD, exploring AI for workforce pathways and skills forecasting.</p>
+                                            <ul class="industry-highlights">
+                                                <li>AI-powered skills mapping</li>
+                                                <li>Workforce development tools</li>
+                                                <li>Predictive career pathways</li>
+                                                <li>Industry partnerships</li>
+                                            </ul>
+                                            <div class="industry-stats">
+                                                <div class="stat-item">
+                                                    <span class="stat-value">CEWD</span>
+                                                    <span class="stat-label">Lead Partner</span>
+                                                </div>
+                                                <div class="stat-item">
+                                                    <span class="stat-value">2025</span>
+                                                    <span class="stat-label">Pilot Launch</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="industry-slide">
+                                <div class="row align-items-center">
+                                    <div class="col-lg-6">
+                                        <div class="video-container">
+                                            <video autoplay muted loop playsinline>
+                                                <source src="assets/videos/You_Choose_with_the_Faces_of_AI.mp4" type="video/mp4">
+                                                <img src="assets/images/iMotions_Biometric_Study.png" alt="Entertainment">
+                                            </video>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <div class="industry-content">
+                                            <div class="industry-icon" style="background: var(--gdata-purple); color: white;">
+                                                <i class="fas fa-film"></i>
+                                            </div>
+                                            <h3>Entertainment</h3>
+                                            <p class="lead">EEG-informed studies on responses to AI-generated content to guide safer, engaging media.</p>
+                                            <ul class="industry-highlights">
+                                                <li>Biometric response analysis</li>
+                                                <li>Content safety evaluation</li>
+                                                <li>Audience engagement metrics</li>
+                                                <li>Ethical AI content guidelines</li>
+                                            </ul>
+                                            <div class="industry-stats">
+                                                <div class="stat-item">
+                                                    <span class="stat-value">EEG</span>
+                                                    <span class="stat-label">Tech Used</span>
+                                                </div>
+                                                <div class="stat-item">
+                                                    <span class="stat-value">Q4</span>
+                                                    <span class="stat-label">2025 Pilot</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="carousel-nav">
+                            <button class="carousel-btn prev" id="prevIndustry">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="carousel-btn next" id="nextIndustry">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="carousel-indicators">
+                            <span class="indicator active" data-slide="0"></span>
+                            <span class="indicator" data-slide="1"></span>
+                            <span class="indicator" data-slide="2"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4 fade-in fade-in-delay-2">
+                    <p class="text-muted">
+                        <i class="fas fa-info-circle"></i> 
+                        We're actively expanding into healthcare, finance, and civic tech sectors
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Data Exchange Slide -->
+    <section class="slide" id="data_exchange">
+        <div class="container">
+            <div class="content">
+                <h2 class="fade-in">AI Training Data Exchange</h2>
+                <p class="subtitle fade-in fade-in-delay-1">Ethical data marketplace with transparent economics</p>
+                
+                <div class="row align-items-center fade-in fade-in-delay-2">
+                    <div class="col-lg-7 mb-4 mb-lg-0">
+                        <div class="exchange-video-container">
+                            <video controls poster="assets/images/Data_Marketplace_Launch.png">
+                                <source src="assets/videos/exchange_demo.mov" type="video/mp4">
+                                <source src="assets/videos/G-Data's_Data_Market_Transaction_prototype.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="exchange-features">
+                            <div class="feature-item mb-3">
+                                <i class="fas fa-user-shield" style="color: var(--gdata-green)"></i>
+                                <h5>Granular Consent</h5>
+                                <p>Control who uses your data, for what purpose, and for how long</p>
+                            </div>
+                            <div class="feature-item mb-3">
+                                <i class="fas fa-coins" style="color: var(--gdata-yellow)"></i>
+                                <h5>Economic Participation</h5>
+                                <p>Contributors license data with transparent revenue sharing</p>
+                            </div>
+                            <div class="feature-item mb-3">
+                                <i class="fas fa-check-circle" style="color: var(--gdata-blue)"></i>
+                                <h5>Model Safety</h5>
+                                <p>Curated, consented data for better AI alignment</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="customer-segments text-center fade-in fade-in-delay-3">
+                    <h4>Customer Segments:</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="glass-card">
+                                <h5><i class="fas fa-building text-primary"></i> For Enterprises</h5>
+                                <p>AI firms (e.g., model labs, enterprise AI teams) needing compliant, high-quality data</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="glass-card">
+                                <h5><i class="fas fa-users text-primary"></i> For Individuals</h5>
+                                <p>Individuals & orgs seeking to monetize data while retaining control</p>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-muted mt-3"><i class="fas fa-info-circle"></i> Designed to align with evolving privacy and AI governance norms.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Uniqueness Slide -->
+    <section class="slide" id="uniqueness">
+        <div class="container">
+            <div class="content">
+                <h2 class="fade-in">Why we win</h2>
+                
+                <div class="why-win-pyramid fade-in fade-in-delay-1">
+                    <!-- Level 4: Top of pyramid - Strategic Advantage -->
+                    <div class="pyramid-tier tier-4">
+                        <div class="pyramid-block" style="background: linear-gradient(135deg, var(--gdata-red), #c41e2a);">
+                            <div class="block-content">
+                                <h3>Strategic Location</h3>
+                                <p>Atlanta advantage across education, entertainment & energy</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Level 3: Community & Deployment -->
+                    <div class="pyramid-tier tier-3">
+                        <div class="pyramid-block" style="background: linear-gradient(135deg, var(--gdata-purple), #7a6ca0);">
+                            <div class="block-content">
+                                <h3>Community-First</h3>
+                                <p>Local partnerships for equitable access</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Level 2: Trust & Technology -->
+                    <div class="pyramid-tier tier-2">
+                        <div class="pyramid-block" style="background: linear-gradient(135deg, var(--gdata-blue), #035a7e);">
+                            <div class="block-content">
+                                <h3>Ethical AI Foundation</h3>
+                                <p>Consented data + values-aligned training</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Level 1: Base - Integrated Platform -->
+                    <div class="pyramid-tier tier-1">
+                        <div class="pyramid-block" style="background: linear-gradient(135deg, var(--gdata-yellow), #e0a010);">
+                            <div class="block-content">
+                                <h3>Complete Stack</h3>
+                                <p>Literacy → AI → Data Marketplace Integration</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Traction & Partners Slide -->
+    <section class="slide" id="traction_partners">
+        <div class="container">
+            <div class="content">
+                <h2 class="fade-in">Early traction & partnerships</h2>
+                
+                <div class="metrics-grid fade-in fade-in-delay-1">
+                    <div class="metric-card">
+                        <div class="metric-value stat-number" data-target="133">0</div>
+                        <div class="metric-label">Workshop participants served</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value stat-number" data-target="500">0</div>
+                        <div class="metric-label">Taught by founder in DS/ML globally</div>
+                    </div>
+                </div>
+                
+                <h3 class="mt-5 fade-in fade-in-delay-2">Accelerators & Programs</h3>
+                <div class="partners-grid fade-in fade-in-delay-2">
+                    <div class="partner-logo">
+                        <img src="assets/logos/nvidia-inception-program-badge-rgb-for-screen.jpg" alt="NVIDIA Inception">
+                        <p>NVIDIA Inception</p>
+                    </div>
+                    <div class="partner-logo">
+                        <img src="assets/logos/Google_Cloud_logo.svg.png" alt="Google Cloud for Startups">
+                        <p>Google Cloud for Startups</p>
+                    </div>
+                </div>
+                
+                <h3 class="mt-5 fade-in fade-in-delay-3">Key Educational & Community Partners</h3>
+                <div class="partners-grid fade-in fade-in-delay-3">
+                    <div class="partner-logo">
+                        <img src="assets/logos/op_hope_logo.png" alt="Operation HOPE">
+                        <p>Operation HOPE</p>
+                    </div>
+                    <div class="partner-logo">
+                        <img src="assets/logos/gsu_logo.jpg" alt="Georgia State University">
+                        <p>Georgia State University</p>
+                    </div>
+                    <div class="partner-logo">
+                        <img src="assets/logos/aps_logo.jpeg" alt="Atlanta Public Schools">
+                        <p>Atlanta Public Schools</p>
+                    </div>
+                    <div class="partner-logo">
+                        <img src="assets/logos/cau_logo.jpg" alt="Clark Atlanta University">
+                        <p>Clark Atlanta University</p>
+                    </div>
+                    <div class="partner-logo">
+                        <img src="assets/logos/gaaim_logo.png" alt="Georgia AIM">
+                        <p>Georgia AIM</p>
+                    </div>
+                    <div class="partner-logo">
+                        <img src="assets/logos/gabta_logo.jpg" alt="Georgia Building Trades Academy">
+                        <p>Georgia Building Trades Academy (GABTA)</p>
+                    </div>
+                    <div class="partner-logo">
+                        <img src="cewd-logo.svg" alt="CEWD">
+                        <p>Center for Energy Workforce Development</p>
+                    </div>
+                    <div class="partner-logo">
+                        <img src="rice-center-logo.png" alt="Russell Innovation Center">
+                        <p>Russell Innovation Center</p>
+                    </div>
+                    <div class="partner-logo">
+                        <img src="hidden-genius-logo.png" alt="Hidden Genius Project">
+                        <p>Hidden Genius Project</p>
+                    </div>
+                    <div class="partner-logo">
+                        <img src="worksource-ga-logo.png" alt="WorkSource Georgia">
+                        <p>WorkSource Georgia</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Business Model Slide -->
+    <section class="slide" id="model_financials">
+        <div class="container">
+            <div class="content">
+                <h2 class="fade-in">Business model & pricing (current services)</h2>
+                
+                <div class="streams-container fade-in fade-in-delay-1">
+                    <div class="stream-card">
+                        <div class="stream-name">AI Literacy Workshops</div>
+                        <div class="stream-pricing">Delivery: $100/hr; Curriculum Dev: $75/hr</div>
+                        <div class="buyer-tags">
+                            <span class="buyer-tag">Schools</span>
+                            <span class="buyer-tag">Nonprofits</span>
+                            <span class="buyer-tag">Workforce orgs</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stream-card">
+                        <div class="stream-name">Responsible AI Integration</div>
+                        <div class="stream-pricing">Project-based (scoping → build → training)</div>
+                        <div class="buyer-tags">
+                            <span class="buyer-tag">SMBs</span>
+                            <span class="buyer-tag">Nonprofits</span>
+                            <span class="buyer-tag">Civic orgs</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stream-card">
+                        <div class="stream-name">AI Training Data Exchange</div>
+                        <div class="stream-pricing">Transaction fees / commissions on licensed data; enterprise access</div>
+                        <div class="buyer-tags">
+                            <span class="buyer-tag">AI labs</span>
+                            <span class="buyer-tag">Enterprises</span>
+                            <span class="buyer-tag">Researchers</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="text-center mt-4 fade-in fade-in-delay-2">
+                    <i class="fas fa-info-circle"></i> Also exploring sponsored Mobile AI Lab activations with regional partners.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Roadmap Slide -->
+    <section class="slide" id="roadmap">
+        <div class="container">
+            <div class="content">
+                <h2 class="fade-in">Roadmap (next 12 months)</h2>
+                
+                <div class="roadmap-list fade-in fade-in-delay-1">
+                    <div class="roadmap-item">
+                        <i class="fas fa-bus" style="color: var(--gdata-red)"></i> Scale K-12 & workforce workshops across the Southeast (Mobile AI Lab)
+                        <div class="mobile-lab-video-container" style="margin-top: 15px;">
+                            <video controls style="width: 100%; max-width: 600px; border-radius: 8px; box-shadow: 0 4px 15px var(--shadow-color);">
+                                <source src="assets/videos/G-DataMobileLab.mp4" type="video/mp4">
+                                <source src="assets/videos/mobile_lab_truncated.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                    </div>
+                    <div class="roadmap-item">
+                        <i class="fas fa-robot" style="color: var(--gdata-blue)"></i> GeGi pilot deployments in education settings
+                    </div>
+                    <div class="roadmap-item">
+                        <i class="fas fa-exchange-alt" style="color: var(--gdata-yellow)"></i> Data Exchange private beta with initial AI company partners
+                    </div>
+                    <div class="roadmap-item">
+                        <i class="fas fa-brain" style="color: var(--gdata-green)"></i> EEG-guided content evaluation pilot in entertainment use cases
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Slide -->
+    <section class="slide" id="team">
+        <div class="container">
+            <div class="content">
+                <h2 class="fade-in">Team</h2>
+                
+                <div class="team-section fade-in fade-in-delay-1">
+                    <div class="team-image mb-4">
+                        <img src="assets/images/team.png" alt="G-Data Labs Team" class="img-fluid rounded shadow">
+                    </div>
+                    
+                    <div class="row mt-5">
+                        <div class="col-md-6">
+                            <div class="team-member">
+                                <div class="mb-4 text-center">
+                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center" 
+                                         style="width: 100px; height: 100px; background: var(--primary); color: white;">
+                                        <i class="fas fa-user fa-3x"></i>
+                                    </div>
+                                </div>
+                                <h4 class="text-center">Morgan Jones</h4>
+                                <p class="title text-center">Founder & Chief Data Scientist</p>
+                                <p>AI & Biometrics expert with global DS/ML education experience. Atlanta native passionate about democratizing AI education and ensuring ethical data practices.</p>
+                                <div class="text-center">
+                                    <span class="interactive-badge">AI Research</span>
+                                    <span class="interactive-badge">Biometrics</span>
+                                    <span class="interactive-badge">Education</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="team-member">
+                                <div class="mb-4 text-center">
+                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center" 
+                                         style="width: 100px; height: 100px; background: var(--accent); color: white;">
+                                        <i class="fas fa-users fa-3x"></i>
+                                    </div>
+                                </div>
+                                <h4 class="text-center">Advisory Board & Team</h4>
+                                <p class="title text-center">Experts & Collaborators</p>
+                                <p>Education leaders, workforce development experts, AI ethics researchers, and community partners from our network of organizations.</p>
+                                <div class="text-center">
+                                    <span class="interactive-badge">Education</span>
+                                    <span class="interactive-badge">Ethics</span>
+                                    <span class="interactive-badge">Community</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ask & Contact Slide -->
+    <section class="slide" id="ask_contact">
+        <div class="container">
+            <div class="content">
+                <h2 class="fade-in text-center">What we're looking for</h2>
+                
+                <div class="asks-grid fade-in fade-in-delay-1">
+                    <div class="ask-card text-center">
+                        <i class="fas fa-handshake fa-3x mb-3" style="color: var(--gdata-blue)"></i>
+                        <h4>Pilot partners</h4>
+                        <p>in education, energy, and entertainment</p>
+                    </div>
+                    <div class="ask-card text-center">
+                        <i class="fas fa-rocket fa-3x mb-3" style="color: var(--gdata-yellow)"></i>
+                        <h4>Mission-aligned capital</h4>
+                        <p>to scale Mobile AI Lab & Data Exchange</p>
+                    </div>
+                    <div class="ask-card text-center">
+                        <i class="fas fa-network-wired fa-3x mb-3" style="color: var(--gdata-green)"></i>
+                        <h4>Intros to AI teams</h4>
+                        <p>needing compliant, consented data</p>
+                    </div>
+                </div>
+                
+                <div class="contact-info fade-in fade-in-delay-2">
+                    <h3>Let's build the future of ethical AI together</h3>
+                    
+                    <div class="qr-section">
+                        <div class="contact-details">
+                            <div class="contact-links">
+                                <a href="mailto:morgan.jones@g-datalabs.com" class="contact-link">
+                                    <i class="fas fa-envelope"></i>
+                                    morgan.jones@g-datalabs.com
+                                </a>
+                                <a href="https://www.g-datalabs.com" class="contact-link">
+                                    <i class="fas fa-globe"></i>
+                                    www.g-datalabs.com
+                                </a>
+                                <a href="#" class="contact-link">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    Atlanta, Georgia
+                                </a>
+                            </div>
+                            
+                            <div class="social-links">
+                                <a href="https://www.linkedin.com/" class="social-link">
+                                    <i class="fab fa-linkedin"></i>
+                                </a>
+                                <a href="https://github.com/" class="social-link">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="qr-code">
+                            <object data="assets/qr_code.pdf" type="application/pdf" width="150" height="150">
+                                <embed src="assets/qr_code.pdf" type="application/pdf" width="150" height="150">
+                                    <div class="qr-fallback">
+                                        <div class="qr-placeholder">
+                                            <i class="fas fa-qrcode fa-4x"></i>
+                                            <p class="mt-2">QR Code</p>
+                                        </div>
+                                    </div>
+                                </embed>
+                            </object>
+                            <p>Scan to visit website</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script>
+        // Remove loading overlay
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loadingOverlay = document.getElementById('loadingOverlay');
+                loadingOverlay.style.opacity = '0';
+                setTimeout(() => loadingOverlay.style.display = 'none', 500);
+            }, 500);
+        });
+
+        // Theme toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const mainLogo = document.getElementById('mainLogo');
+        const loadingLogo = document.getElementById('loadingLogo');
+        let isDark = false;
+
+        themeToggle.addEventListener('click', () => {
+            isDark = !isDark;
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : '');
+            themeToggle.innerHTML = isDark ? '<i class="fas fa-sun"></i> Light Mode' : '<i class="fas fa-moon"></i> Dark Mode';
+            mainLogo.src = isDark ? 'assets/logos/gdata_night_trans.png' : 'assets/logos/light_logo.png';
+            if (loadingLogo) {
+                loadingLogo.src = isDark ? 'assets/logos/gdata_night_trans.png' : 'assets/logos/light_logo.png';
+            }
+        });
+
+        // Smooth scrolling and navigation
+        document.addEventListener('DOMContentLoaded', function() {
+            const slides = document.querySelectorAll('.slide');
+            const navDots = document.querySelectorAll('.nav-dot');
+            let currentSlide = 0;
+            let isScrolling = false;
+
+            // Update active navigation dot
+            function updateNavigation(index) {
+                navDots.forEach(dot => dot.classList.remove('active'));
+                navDots[index].classList.add('active');
+                currentSlide = index;
+            }
+
+            // Scroll to slide with proper positioning
+            function scrollToSlide(index) {
+                if (index >= 0 && index < slides.length) {
+                    slides[index].scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'start',
+                        inline: 'nearest'
+                    });
+                    updateNavigation(index);
+                }
+            }
+
+            // Navigation dot clicks
+            navDots.forEach((dot, index) => {
+                dot.addEventListener('click', () => scrollToSlide(index));
+            });
+
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (isScrolling) return;
+                
+                if (e.key === 'ArrowDown' || e.key === ' ') {
+                    e.preventDefault();
+                    if (currentSlide < slides.length - 1) {
+                        isScrolling = true;
+                        scrollToSlide(currentSlide + 1);
+                        setTimeout(() => { isScrolling = false; }, 1000);
+                    }
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (currentSlide > 0) {
+                        isScrolling = true;
+                        scrollToSlide(currentSlide - 1);
+                        setTimeout(() => { isScrolling = false; }, 1000);
+                    }
+                } else if (e.key === 'Home') {
+                    e.preventDefault();
+                    scrollToSlide(0);
+                } else if (e.key === 'End') {
+                    e.preventDefault();
+                    scrollToSlide(slides.length - 1);
+                }
+            });
+
+            // Improved scroll detection with debouncing
+            let scrollTimeout;
+            window.addEventListener('scroll', () => {
+                clearTimeout(scrollTimeout);
+                scrollTimeout = setTimeout(() => {
+                    const scrollPosition = window.scrollY + window.innerHeight * 0.5;
+                    
+                    slides.forEach((slide, index) => {
+                        const slideTop = slide.offsetTop;
+                        const slideBottom = slideTop + slide.offsetHeight;
+                        
+                        if (scrollPosition >= slideTop && scrollPosition <= slideBottom) {
+                            if (currentSlide !== index) {
+                                updateNavigation(index);
+                            }
+                        }
+                    });
+                }, 100);
+            });
+
+            // Initialize map
+            if (document.getElementById('map')) {
+                setTimeout(() => {
+                    const map = L.map('map').setView([32.5, -82.5], 6);
+                    
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© OpenStreetMap contributors'
+                    }).addTo(map);
+
+                    // Atlanta marker with impact circles and partner logos
+                    const atlantaCenter = [33.7490, -84.3880];
+                    
+                    // Main impact circle for Atlanta
+                    L.circle(atlantaCenter, {
+                        color: 'var(--primary)',
+                        fillColor: 'var(--primary)',
+                        fillOpacity: 0.2,
+                        radius: 50000,
+                        weight: 2
+                    }).addTo(map);
+
+                    // Inner core circle
+                    L.circle(atlantaCenter, {
+                        color: 'var(--accent)',
+                        fillColor: 'var(--accent)',
+                        fillOpacity: 0.3,
+                        radius: 25000,
+                        weight: 3
+                    }).addTo(map);
+
+                    // Central Atlanta marker with G-Data logo
+                    const atlantaIcon = L.divIcon({
+                        className: 'custom-marker atlanta-marker',
+                        html: `<div class="marker-container">
+                                <img src="assets/logos/light_logo.png" alt="G-Data Labs" class="marker-logo">
+                                <div class="marker-label">Atlanta HQ</div>
+                               </div>`,
+                        iconSize: [60, 60],
+                        iconAnchor: [30, 30]
+                    });
+
+                    L.marker(atlantaCenter, { icon: atlantaIcon }).addTo(map)
+                        .bindPopup(`<div class="custom-popup">
+                                    <h4>Atlanta, GA - G-Data Labs HQ</h4>
+                                    <ul>
+                                        <li><strong>Hidden Genius Project:</strong> 40 participants</li>
+                                        <li><strong>Operation HOPE/AI-LP3:</strong> 40 participants</li>
+                                        <li><strong>GABTA + staff:</strong> 28 participants</li>
+                                        <li><strong>Total Impact:</strong> 108 participants</li>
+                                    </ul>
+                                    <p><strong>Partners:</strong> GSU, APS, CAU, Georgia AIM, Russell Innovation Center</p>
+                                   </div>`);
+
+                    // Partner location markers around Atlanta
+                    const partnerLocations = [
+                        {
+                            coords: [33.7537, -84.3863], // Georgia State University
+                            logo: 'assets/logos/gsu_logo.jpg',
+                            name: 'Georgia State University',
+                            description: 'AI-LP3 Program Partner'
+                        },
+                        {
+                            coords: [33.7490, -84.4102], // Atlanta Public Schools (approximate)
+                            logo: 'assets/logos/aps_logo.jpeg',
+                            name: 'Atlanta Public Schools',
+                            description: 'K-12 AI Literacy Partner'
+                        },
+                        {
+                            coords: [33.7472, -84.4111], // Clark Atlanta University
+                            logo: 'assets/logos/cau_logo.jpg',
+                            name: 'Clark Atlanta University',
+                            description: 'Higher Education Partner'
+                        },
+                        {
+                            coords: [33.7900, -84.4037], // Russell Innovation Center (approximate Atlanta tech area)
+                            logo: 'rice-center-logo.png',
+                            name: 'Russell Innovation Center',
+                            description: 'Innovation & Entrepreneurship',
+                            darkBackground: true
+                        }
+                    ];
+
+                    partnerLocations.forEach(partner => {
+                        const containerClass = partner.darkBackground ? 'partner-marker-container dark-bg' : 'partner-marker-container';
+                        const partnerIcon = L.divIcon({
+                            className: 'custom-marker partner-marker',
+                            html: `<div class="${containerClass}">
+                                    <img src="${partner.logo}" alt="${partner.name}" class="partner-marker-logo">
+                                   </div>`,
+                            iconSize: [40, 40],
+                            iconAnchor: [20, 20]
+                        });
+
+                        L.marker(partner.coords, { icon: partnerIcon }).addTo(map)
+                            .bindPopup(`<div class="custom-popup">
+                                        <h5>${partner.name}</h5>
+                                        <p>${partner.description}</p>
+                                       </div>`);
+                    });
+
+                    // Savannah marker with impact circle
+                    const savannahCenter = [32.0809, -81.0912];
+                    
+                    L.circle(savannahCenter, {
+                        color: 'var(--gdata-blue)',
+                        fillColor: 'var(--gdata-blue)',
+                        fillOpacity: 0.2,
+                        radius: 30000,
+                        weight: 2
+                    }).addTo(map);
+
+                    const savannahIcon = L.divIcon({
+                        className: 'custom-marker savannah-marker',
+                        html: `<div class="marker-container">
+                                <div class="marker-pin savannah-pin">📍</div>
+                                <div class="marker-label">Savannah</div>
+                               </div>`,
+                        iconSize: [50, 50],
+                        iconAnchor: [25, 25]
+                    });
+
+                    L.marker(savannahCenter, { icon: savannahIcon }).addTo(map)
+                        .bindPopup(`<div class="custom-popup">
+                                    <h4>Savannah, GA</h4>
+                                    <p><strong>Community Workshops:</strong> 25 participants</p>
+                                    <p>AI literacy outreach in coastal Georgia</p>
+                                   </div>`);
+
+                    // Future expansion indicators
+                    const expansionAreas = [
+                        { coords: [32.0835, -81.0998], name: 'Coastal Georgia Expansion' },
+                        { coords: [31.5804, -84.1557], name: 'South Georgia Planned' },
+                        { coords: [34.2979, -83.8241], name: 'North Georgia Future' }
+                    ];
+
+                    expansionAreas.forEach(area => {
+                        L.circle(area.coords, {
+                            color: 'var(--gdata-orange)',
+                            fillColor: 'var(--gdata-orange)',
+                            fillOpacity: 0.1,
+                            radius: 20000,
+                            weight: 1,
+                            dashArray: '5, 5'
+                        }).addTo(map).bindPopup(`<div class="custom-popup">
+                                                <h5>${area.name}</h5>
+                                                <p>Mobile AI Lab target area</p>
+                                               </div>`);
+                    });
+
+                }, 500);
+            }
+
+            // Animated number counting
+            const animateNumbers = () => {
+                const numbers = document.querySelectorAll('.stat-number');
+                numbers.forEach(num => {
+                    if (num.classList.contains('animated')) return;
+                    
+                    const target = parseInt(num.getAttribute('data-target'));
+                    const duration = 2000;
+                    const increment = target / (duration / 16);
+                    let current = 0;
+                    
+                    const updateNumber = () => {
+                        current += increment;
+                        if (current < target) {
+                            num.textContent = Math.floor(current);
+                            requestAnimationFrame(updateNumber);
+                        } else {
+                            num.textContent = target;
+                        }
+                    };
+                    
+                    num.classList.add('animated');
+                    updateNumber();
+                });
+            };
+
+            // Intersection Observer for animations
+            const observerOptions = {
+                threshold: 0.2,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        
+                        // Trigger number animation when stats come into view
+                        if (entry.target.querySelector('.stat-number')) {
+                            setTimeout(animateNumbers, 200);
+                        }
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.fade-in').forEach(el => {
+                observer.observe(el);
+            });
+
+            // Lesson Video Carousel Functionality
+            let currentLessonSlide = 0;
+            const totalLessonSlides = 2;
+
+            function showLessonSlide(index) {
+                const slides = document.querySelector('.carousel-slides');
+                const indicators = document.querySelectorAll('.lesson-indicator');
+                
+                if (slides) {
+                    slides.style.transform = `translateX(-${index * 100}%)`;
+                    
+                    indicators.forEach((indicator, i) => {
+                        indicator.classList.toggle('active', i === index);
+                        indicator.style.opacity = i === index ? '1' : '0.7';
+                    });
+                }
+            }
+
+            // Add event listeners for lesson carousel
+            const lessonPrevBtn = document.getElementById('lessonPrevBtn');
+            const lessonNextBtn = document.getElementById('lessonNextBtn');
+            const lessonIndicators = document.querySelectorAll('.lesson-indicator');
+
+            if (lessonPrevBtn) {
+                lessonPrevBtn.addEventListener('click', () => {
+                    currentLessonSlide = (currentLessonSlide - 1 + totalLessonSlides) % totalLessonSlides;
+                    showLessonSlide(currentLessonSlide);
+                });
+            }
+
+            if (lessonNextBtn) {
+                lessonNextBtn.addEventListener('click', () => {
+                    currentLessonSlide = (currentLessonSlide + 1) % totalLessonSlides;
+                    showLessonSlide(currentLessonSlide);
+                });
+            }
+
+            lessonIndicators.forEach((indicator, index) => {
+                indicator.addEventListener('click', () => {
+                    currentLessonSlide = index;
+                    showLessonSlide(currentLessonSlide);
+                });
+            });
+
+            // Smooth anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        const targetIndex = Array.from(slides).indexOf(target);
+                        if (targetIndex !== -1) {
+                            scrollToSlide(targetIndex);
+                        }
+                    }
+                });
+            });
+
+            // Venn Diagram Interactions
+            const vennCircles = document.querySelectorAll('.venn-circle');
+            const vennCenter = document.querySelector('.venn-center');
+
+            vennCircles.forEach(circle => {
+                circle.addEventListener('mouseenter', () => {
+                    circle.style.opacity = '0.9';
+                    circle.style.transform = 'scale(1.02)';
+                });
+                
+                circle.addEventListener('mouseleave', () => {
+                    circle.style.opacity = '0.7';
+                    circle.style.transform = 'scale(1)';
+                });
+                
+                circle.addEventListener('click', () => {
+                    // Add a subtle pulse animation
+                    circle.style.animation = 'pulse-venn 0.6s ease-out';
+                    setTimeout(() => {
+                        circle.style.animation = '';
+                    }, 600);
+                });
+            });
+
+            if (vennCenter) {
+                vennCenter.addEventListener('mouseenter', () => {
+                    vennCenter.style.transform = 'scale(1.05)';
+                });
+                
+                vennCenter.addEventListener('mouseleave', () => {
+                    vennCenter.style.transform = 'scale(1)';
+                });
+            }
+
+            // Industry Carousel
+            const industrySlides = document.querySelectorAll('.industry-slide');
+            const indicators = document.querySelectorAll('.indicator');
+            let currentIndustry = 0;
+
+            function showIndustrySlide(index) {
+                industrySlides.forEach((slide, i) => {
+                    slide.classList.remove('active');
+                    if (indicators[i]) indicators[i].classList.remove('active');
+                });
+                
+                if (industrySlides[index]) {
+                    industrySlides[index].classList.add('active');
+                    if (indicators[index]) indicators[index].classList.add('active');
+                }
+                
+                currentIndustry = index;
+            }
+
+            // Carousel navigation
+            const prevBtn = document.getElementById('prevIndustry');
+            const nextBtn = document.getElementById('nextIndustry');
+
+            if (prevBtn) {
+                prevBtn.addEventListener('click', () => {
+                    currentIndustry = (currentIndustry - 1 + industrySlides.length) % industrySlides.length;
+                    showIndustrySlide(currentIndustry);
+                });
+            }
+
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => {
+                    currentIndustry = (currentIndustry + 1) % industrySlides.length;
+                    showIndustrySlide(currentIndustry);
+                });
+            }
+
+            // Indicator clicks
+            indicators.forEach((indicator, index) => {
+                indicator.addEventListener('click', () => {
+                    showIndustrySlide(index);
+                });
+            });
+
+            // Auto-advance carousel
+            setInterval(() => {
+                if (document.querySelector('.industry-carousel:hover') === null) {
+                    currentIndustry = (currentIndustry + 1) % industrySlides.length;
+                    showIndustrySlide(currentIndustry);
+                }
+            }, 5000);
+
+            // QR Code PDF is embedded directly, no generation needed
+        });
+    </script>
+</body>
+</html>
